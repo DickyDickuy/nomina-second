@@ -23,7 +23,7 @@ const SOCIAL_LINKS = [
     label: "Instagram",
     href: "https://www.instagram.com/nominacreative/",
     icon: (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M11.5 1H4.5C2.567 1 1 2.567 1 4.5V11.5C1 13.433 2.567 15 4.5 15H11.5C13.433 15 15 13.433 15 11.5V4.5C15 2.567 13.433 1 11.5 1Z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M10.8 7.559C10.887 8.142 10.787 8.737 10.516 9.26C10.245 9.782 9.815 10.206 9.289 10.471C8.763 10.736 8.167 10.828 7.586 10.734C7.004 10.641 6.467 10.366 6.051 9.95C5.634 9.533 5.36 8.996 5.266 8.415C5.172 7.833 5.265 7.237 5.529 6.711C5.794 6.185 6.218 5.756 6.741 5.485C7.264 5.213 7.859 5.114 8.441 5.2C9.035 5.288 9.586 5.565 10.01 5.99C10.435 6.415 10.712 6.965 10.8 7.559Z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M11.85 4.15H11.857" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -34,7 +34,7 @@ const SOCIAL_LINKS = [
     label: "LinkedIn",
     href: "https://www.linkedin.com/company/nominacreative/home/",
     icon: (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M10.6667 5.33337C11.7276 5.33337 12.7449 5.75481 13.4951 6.50495C14.2452 7.2551 14.6667 8.27251 14.6667 9.33337V14H12V9.33337C12 8.97975 11.8595 8.64061 11.6095 8.39056C11.3594 8.14052 11.0203 8.00004 10.6667 8.00004C10.3131 8.00004 9.97391 8.14052 9.72386 8.39056C9.47381 8.64061 9.33333 8.97975 9.33333 9.33337V14H6.66667V9.33337C6.66667 8.27251 7.08809 7.2551 7.83824 6.50495C8.58838 5.75481 9.60581 5.33337 10.6667 5.33337Z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M4.00004 6H1.33337V14H4.00004V6Z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M2.66671 4.00004C3.40309 4.00004 4.00004 3.40309 4.00004 2.66671C4.00004 1.93033 3.40309 1.33337 2.66671 1.33337C1.93033 1.33337 1.33337 1.93033 1.33337 2.66671C1.33337 3.40309 1.93033 4.00004 2.66671 4.00004Z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -45,7 +45,7 @@ const SOCIAL_LINKS = [
     label: "Facebook",
     href: "https://www.facebook.com/nominaindonesia?locale=id_ID",
     icon: (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 1.33337H10C9.11595 1.33337 8.26814 1.68456 7.64302 2.30968C7.0179 2.9348 6.66671 3.78265 6.66671 4.66671V6.66671H4.66671V9.33337H6.66671V14.6667H9.33337V9.33337H11.3334L12 6.66671H9.33337V4.66671C9.33337 4.4899 9.40361 4.32033 9.52864 4.1953C9.65366 4.07028 9.82323 4.00004 10 4.00004H12V1.33337Z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
@@ -142,6 +142,7 @@ export function Footer({ bgColor = "#121315", className = "" }: UnifiedFooterPro
             }}
           >
             <span
+              aria-hidden="true"
               style={{
                 width: 8,
                 height: 8,
@@ -164,7 +165,8 @@ export function Footer({ bgColor = "#121315", className = "" }: UnifiedFooterPro
                   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
                   const targetPath = link.href.replace(/\/+$/, "") || "/";
                   if (currentPath === targetPath) {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
                     return;
                   }
                   navigateWithTransition(link.href);
@@ -205,6 +207,7 @@ export function Footer({ bgColor = "#121315", className = "" }: UnifiedFooterPro
             }}
           >
             <span
+              aria-hidden="true"
               style={{
                 width: 8,
                 height: 8,
@@ -227,7 +230,8 @@ export function Footer({ bgColor = "#121315", className = "" }: UnifiedFooterPro
                   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
                   const targetPath = link.href.replace(/\/+$/, "") || "/";
                   if (currentPath === targetPath) {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
                     return;
                   }
                   navigateWithTransition(link.href);
@@ -271,6 +275,7 @@ export function Footer({ bgColor = "#121315", className = "" }: UnifiedFooterPro
             }}
           >
             <span
+              aria-hidden="true"
               style={{
                 width: 8,
                 height: 8,

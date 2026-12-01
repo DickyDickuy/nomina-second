@@ -91,7 +91,7 @@ export function PageTransition() {
     });
 
     // Reverse order: top layer (Orange) drops down first, then middle, then bottom
-    const reversedLayers = [...layers].reverse();
+    const reversedLayers = layers.toReversed();
     reversedLayers.forEach((layer, idx) => {
       tl.fromTo(
         layer,
@@ -169,7 +169,7 @@ export function PageTransition() {
     tl.to({}, { duration: 0.1 });
 
     // Reverse down to reveal (Orange drops first -> Dark Gray -> Black)
-    const reversedLayers = [...layers].reverse();
+    const reversedLayers = layers.toReversed();
     reversedLayers.forEach((layer, idx) => {
       tl.to(
         layer,

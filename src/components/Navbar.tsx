@@ -23,7 +23,7 @@ export function Navbar() {
   const isLandingPage = pathname === "/";
 
   const [scrolled, setScrolled] = useState(!isLandingPage);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
 
   const staggeredMenuItems = NAV_LINKS.map(link => {
@@ -37,6 +37,10 @@ export function Navbar() {
   });
 
   useEffect(() => {
+    const supportsScrollTimeline =
+      typeof CSS !== "undefined" &&
+      CSS.supports("animation-timeline", "scroll()");
+
     function handleScroll() {
       if (isLandingPage) {
         // Hero sits right above the navbar and its height adapts to the video on mobile,
@@ -49,10 +53,11 @@ export function Navbar() {
         }
       }
 
-      // Calculate scroll progress
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 0;
-      setScrollProgress(progress);
+      if (!supportsScrollTimeline && progressBarRef.current) {
+        const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = totalHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / totalHeight)) : 0;
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
     }
 
     handleScroll();
@@ -64,10 +69,16 @@ export function Navbar() {
     };
   }, [isLandingPage]);
 
+  const scrollBehavior = (): ScrollBehavior =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+
   return (
     <>
       <nav
         ref={navRef}
+        aria-label="Primary"
         style={{ zIndex: 999999 }}
         className={cn(
           "nav-bar w-full h-[58px] flex items-center bg-white",
@@ -75,10 +86,11 @@ export function Navbar() {
           scrolled ? "shadow-md" : ""
         )}
       >
-        {/* Scroll Progress Bar */}
+        {/* Scroll Progress Bar (CSS Scroll-Driven Animation with JS fallback) */}
         <div
-          className="absolute bottom-0 left-0 h-[3px] bg-nomina-red transition-all duration-150 ease-out z-10"
-          style={{ width: `${scrollProgress}%` }}
+          ref={progressBarRef}
+          aria-hidden="true"
+          className="nomina-scroll-progress absolute bottom-0 left-0 w-full h-[3px] bg-nomina-red z-10 origin-left"
         />
 
         <div className="w-full h-full flex items-center justify-between px-4 md:px-8 relative z-20">
@@ -91,16 +103,17 @@ export function Navbar() {
           >
             <Link
               href="/"
+              aria-label="NOMINA Creative Home"
               onClick={(e) => {
                 if (isLandingPage) {
                   e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  window.scrollTo({ top: 0, behavior: scrollBehavior() });
                 } else {
                   e.preventDefault();
                   navigateWithTransition('/');
                 }
               }}
-              className="h-9 flex items-center"
+              className="h-9 flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nomina-orange"
             >
               <NominaLogo className="h-full w-auto hover:opacity-80 transition-opacity" />
             </Link>
@@ -111,18 +124,20 @@ export function Navbar() {
             {NAV_LINKS.map((link) => {
               const isHashLink = link.href.startsWith('#');
               const targetHref = isHashLink && !isLandingPage ? `/${link.href}` : link.href;
+              const isCurrentPage = !isHashLink && pathname === targetHref;
 
               return (
                 <a
                   key={link.label}
                   href={targetHref}
+                  aria-current={isCurrentPage ? "page" : undefined}
                   onClick={(e) => {
                     if (isLandingPage && isHashLink) {
                       // Anchor navigation on the landing page: smooth-scroll only, NO transition!
                       e.preventDefault();
                       const targetEl = document.querySelector(link.href);
                       if (targetEl) {
-                        targetEl.scrollIntoView({ behavior: "smooth" });
+                        targetEl.scrollIntoView({ behavior: scrollBehavior() });
                       }
                     } else if (isHashLink && !isLandingPage) {
                       // Navigating from subpage to landing section: different page, run transition
@@ -132,14 +147,14 @@ export function Navbar() {
                       // Navigating to subpage (/career, /contact, etc.)
                       if (pathname === targetHref) {
                         e.preventDefault();
-                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        window.scrollTo({ top: 0, behavior: scrollBehavior() });
                       } else {
                         e.preventDefault();
                         navigateWithTransition(targetHref);
                       }
                     }
                   }}
-                  className="nav-bar-link h-full px-4 lg:px-6 flex items-center text-[11px] lg:text-[13px] font-bold uppercase tracking-wider text-nomina-black hover:bg-nomina-red hover:text-white transition-colors duration-200"
+                  className="nav-bar-link h-full px-4 lg:px-6 flex items-center text-[11px] lg:text-[13px] font-bold uppercase tracking-wider text-nomina-black hover:bg-nomina-red hover:text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-nomina-orange"
                 >
                   {link.label}
                 </a>

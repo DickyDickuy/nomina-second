@@ -98,11 +98,24 @@ export function ServicesSection() {
               onClick={() =>
                 setActiveIndex((prev) => (prev === index ? null : index))
               }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  setActiveIndex((prev) => (prev === index ? null : index));
+                } else if (e.key === " ") {
+                  e.preventDefault();
+                }
+              }}
+              onKeyUp={(e) => {
+                if (e.key === " ") {
+                  setActiveIndex((prev) => (prev === index ? null : index));
+                }
+              }}
               tabIndex={0}
               role="button"
               aria-expanded={isActive}
               className={cn(
-                "group relative w-full border-t border-nomina-black/15 last:border-b cursor-pointer overflow-hidden select-none outline-none transition-colors duration-300",
+                "group relative w-full border-t border-nomina-black/15 last:border-b cursor-pointer overflow-hidden select-none transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-nomina-orange",
                 isActive
                   ? "bg-nomina-orange text-nomina-white"
                   : "bg-white text-nomina-black hover:bg-nomina-orange hover:text-nomina-white"

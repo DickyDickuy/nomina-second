@@ -190,7 +190,7 @@ export function ClientsSection() {
           {ROWS.map((row) => (
             <div
               key={row.id}
-              className="flex w-full overflow-hidden whitespace-nowrap group hover:[&>div]:[animation-play-state:paused]"
+              className="flex w-full overflow-hidden whitespace-nowrap group hover:[&>div]:[animation-play-state:paused] focus-within:[&>div]:[animation-play-state:paused]"
             >
               <div
                 className={cn(
@@ -200,16 +200,20 @@ export function ClientsSection() {
                 style={{ animationDuration: "90s", animationPlayState: "inherit" }}
               >
                 {[...row.logos, ...row.logos].map((client, idx) => {
+                  const isDuplicate = idx >= row.logos.length;
                   const img = (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={client.src}
-                      alt={`${client.name} — Client of NOMINA Event Organizer Jakarta`}
+                      alt={isDuplicate ? "" : `${client.name} — Client of NOMINA Event Organizer Jakarta`}
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority="low"
                       className="h-9 md:h-11 lg:h-12 w-auto object-contain max-w-[140px] md:max-w-[170px]"
                     />
                   );
                   const wrapperClass =
-                    "shrink-0 flex items-center justify-center grayscale opacity-60 hover:opacity-100 hover:grayscale-0 transition-all duration-300";
+                    "shrink-0 flex items-center justify-center grayscale opacity-60 hover:opacity-100 hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 transition-all duration-300";
 
                   return client.href ? (
                     <a
@@ -217,13 +221,19 @@ export function ClientsSection() {
                       href={client.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Visit ${client.name} official website`}
+                      aria-label={isDuplicate ? undefined : `Visit ${client.name} official website`}
+                      aria-hidden={isDuplicate || undefined}
+                      tabIndex={isDuplicate ? -1 : undefined}
                       className={wrapperClass}
                     >
                       {img}
                     </a>
                   ) : (
-                    <div key={`${row.id}-${idx}`} className={wrapperClass}>
+                    <div
+                      key={`${row.id}-${idx}`}
+                      aria-hidden={isDuplicate || undefined}
+                      className={wrapperClass}
+                    >
                       {img}
                     </div>
                   );

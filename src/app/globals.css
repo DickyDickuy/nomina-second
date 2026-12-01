@@ -73,6 +73,8 @@
 }
 
 :root {
+  color-scheme: light;
+  accent-color: #fb5102;
   --font-heading: var(--font-nasalization), "Nasalization", sans-serif;
   --font-body: var(--font-aspekta), "Aspekta", sans-serif;
   --gradient-nomina-brand: linear-gradient(135deg, #000000 0%, #c10801 35%, #f16001 70%, #d9c3ab 100%);
@@ -112,6 +114,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #000000;
   --foreground: #f9f9f9;
   --card: #1c1e2a;
@@ -154,6 +157,16 @@
   }
   html {
     @apply font-body;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: #fb5102;
+    color: #f9f9f9;
   }
 }
 
@@ -342,7 +355,32 @@
   background: #ffffff !important;
   border-color: #fb5102 !important;
   box-shadow: 0 0 0 3px rgba(251, 81, 2, 0.15) !important;
-  outline: none !important;
+}
+
+.tp-contact-form-input :is(input, textarea, select):focus-visible {
+  outline: 2px solid #fb5102 !important;
+  outline-offset: 2px !important;
+}
+
+.tp-contact-form-input textarea {
+  resize: vertical;
+}
+
+.tp-contact-form-input :is(input, textarea, select):user-invalid {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+.nomina-cv-upload-label:hover,
+.nomina-cv-upload-field:has(input[type="file"]:focus-visible) .nomina-cv-upload-label {
+  border-color: #fb5102 !important;
+  background-color: #fff7ed !important;
+  color: #fb5102 !important;
+}
+
+.nomina-cv-upload-field:has(input[type="file"]:focus-visible) .nomina-cv-upload-label {
+  outline: 2px solid #fb5102 !important;
+  outline-offset: 2px !important;
 }
 
 /* Fix Footer Social Icons Centering */
@@ -466,11 +504,47 @@
 }
 
 .animate-marquee {
-  animation: marquee 90s linear infinite;
+  transform: translateX(0);
 }
 
 .animate-marquee-reverse {
-  animation: marquee-reverse 90s linear infinite;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-marquee {
+    animation: marquee 90s linear infinite;
+  }
+
+  .animate-marquee-reverse {
+    animation: marquee-reverse 90s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scroll Progress Bar (CSS Scroll-Driven Animation with JS fallback in Navbar) */
+.nomina-scroll-progress {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes nomina-grow-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .nomina-scroll-progress {
+      animation: nomina-grow-progress auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
 }
 
 /* ==========================================================================

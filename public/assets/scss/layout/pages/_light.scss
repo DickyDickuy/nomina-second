@@ -1547,8 +1547,18 @@
         color: var(--tp-common-black-8);
     }
 
-    & .tp-text-slider-4-item img {
-        filter: invert(100%) sepia(80%) saturate(280%) hue-rotate(200deg) brightness(105%) contrast(100%);
+    & .tp-text-slider-4-item {
+        color: var(--tp-common-black-8);
+
+        & svg {
+            fill: currentColor;
+        }
+
+        & .tp-icon-mask {
+            background-color: currentColor;
+            mask: var(--icon-mask) no-repeat center / contain;
+            forced-color-adjust: none;
+        }
     }
 
     & .tp-about-5-subtitle {
@@ -1613,7 +1623,11 @@
 
     & .tp-project-5-2-shape {
         & span {
-            filter: invert(100%) sepia(80%) saturate(280%) hue-rotate(200deg) brightness(105%) contrast(100%);
+            color: var(--tp-common-black-8);
+
+            & svg {
+                fill: currentColor;
+            }
         }
     }
 

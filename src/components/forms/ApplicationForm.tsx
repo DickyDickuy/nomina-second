@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useActionState } from 'react';
+import React, { useId, useState, useActionState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowFour, CheckIcon } from '@/svg';
 import { submitApplication } from '@/actions/submit-application';
@@ -17,6 +17,25 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
     const searchParams = useSearchParams();
     const [state, formAction, isPending] = useActionState(submitApplication, {});
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const formId = useId();
+    const headingId = `${formId}-heading`;
+    const jobId = `${formId}-job`;
+    const nameId = `${formId}-name`;
+    const emailId = `${formId}-email`;
+    const whyApplyId = `${formId}-why-apply`;
+    const projectHighlightId = `${formId}-project-highlight`;
+    const portfolioId = `${formId}-portfolio`;
+    const salaryId = `${formId}-salary`;
+    const cvId = `${formId}-cv`;
+
+    const nameErrorId = `${formId}-name-error`;
+    const emailErrorId = `${formId}-email-error`;
+    const whyApplyErrorId = `${formId}-why-apply-error`;
+    const projectHighlightErrorId = `${formId}-project-highlight-error`;
+    const portfolioErrorId = `${formId}-portfolio-error`;
+    const salaryErrorId = `${formId}-salary-error`;
+    const cvErrorId = `${formId}-cv-error`;
+
     const rawQueryJobId = searchParams?.get('jobId') || 'general';
     const queryJobId = ['3d-designer', '3d-visualisation'].includes(rawQueryJobId.toLowerCase()) ? '3d-visualizer' : rawQueryJobId;
     const matchedJob = OPEN_POSITIONS.find(
@@ -38,6 +57,8 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
         <div>
             {state.success ? (
                 <div
+                    role="status"
+                    aria-live="polite"
                     style={{
                         padding: '40px 30px',
                         background: '#f0fdf4',
@@ -48,6 +69,7 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                     className="mb-30"
                 >
                     <div
+                        aria-hidden="true"
                         style={{
                             width: '60px',
                             height: '60px',
@@ -81,13 +103,14 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                     </button>
                 </div>
             ) : (
-                <form action={formAction} id="contact-form">
-                    <h2 className="sr-only">Submit Your Job Application</h2>
+                <form action={formAction} id="contact-form" aria-labelledby={headingId}>
+                    <h2 id={headingId} className="sr-only">Submit Your Job Application</h2>
                     <p className="sr-only">
                         You are currently viewing the job application form for the {activeJob} position at NOMINA.
                     </p>
                     {state.message && !state.success && (
                         <div
+                            role="alert"
                             style={{
                                 padding: '16px 20px',
                                 background: '#fef2f2',
@@ -106,8 +129,11 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                         {/* Position / Job Applying For */}
                         <div className="col-lg-12">
                             <div className="tp-contact-form-input mb-20">
-                                <label>Position Applying For*</label>
+                                <label htmlFor={jobId}>
+                                    Position Applying For<span aria-hidden="true">*</span>
+                                </label>
                                 <select
+                                    id={jobId}
                                     name="job_id"
                                     value={activeJob}
                                     onChange={(e) => setUserSelectedJob(e.target.value)}
@@ -119,7 +145,6 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                                         color: '#111111',
                                         padding: '14px 18px',
                                         fontSize: '15px',
-                                        outline: 'none',
                                     }}
                                 >
                                     {OPEN_POSITIONS.map((pos) => (
@@ -134,10 +159,22 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                         {/* Name */}
                         <div className="col-lg-6">
                             <div className="tp-contact-form-input mb-20">
-                                <label>Your Name*</label>
-                                <input name="name" type="text" placeholder="e.g. John Doe" required />
+                                <label htmlFor={nameId}>
+                                    Your Name<span aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    id={nameId}
+                                    name="name"
+                                    type="text"
+                                    autoComplete="name"
+                                    enterKeyHint="next"
+                                    placeholder="e.g. John Doe"
+                                    required
+                                    aria-invalid={state.errors?.name ? "true" : undefined}
+                                    aria-describedby={state.errors?.name ? nameErrorId : undefined}
+                                />
                                 {state.errors?.name && (
-                                    <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                    <span id={nameErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                         {state.errors.name}
                                     </span>
                                 )}
@@ -147,10 +184,25 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                         {/* Email */}
                         <div className="col-lg-6">
                             <div className="tp-contact-form-input mb-20">
-                                <label>Your Email Address*</label>
-                                <input name="email" type="email" placeholder="name@company.com" required />
+                                <label htmlFor={emailId}>
+                                    Your Email Address<span aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    id={emailId}
+                                    name="email"
+                                    type="email"
+                                    autoComplete="email"
+                                    autoCorrect="off"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    enterKeyHint="next"
+                                    placeholder="name@company.com"
+                                    required
+                                    aria-invalid={state.errors?.email ? "true" : undefined}
+                                    aria-describedby={state.errors?.email ? emailErrorId : undefined}
+                                />
                                 {state.errors?.email && (
-                                    <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                    <span id={emailErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                         {state.errors.email}
                                     </span>
                                 )}
@@ -160,15 +212,20 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                         {/* Why Apply */}
                         <div className="col-lg-12">
                             <div className="tp-contact-form-input mb-20">
-                                <label>Why did you decide to apply here and why should we select you?*</label>
+                                <label htmlFor={whyApplyId}>
+                                    Why did you decide to apply here and why should we select you?<span aria-hidden="true">*</span>
+                                </label>
                                 <textarea
+                                    id={whyApplyId}
                                     name="why_apply"
                                     placeholder="Tell us about your motivation and key strengths..."
                                     required
                                     rows={4}
+                                    aria-invalid={state.errors?.why_apply ? "true" : undefined}
+                                    aria-describedby={state.errors?.why_apply ? whyApplyErrorId : undefined}
                                 ></textarea>
                                 {state.errors?.why_apply && (
-                                    <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                    <span id={whyApplyErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                         {state.errors.why_apply}
                                     </span>
                                 )}
@@ -178,15 +235,20 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                         {/* Project Highlight */}
                         <div className="col-lg-12">
                             <div className="tp-contact-form-input mb-20">
-                                <label>Tell us about a project that you worked on and felt proud of.*</label>
+                                <label htmlFor={projectHighlightId}>
+                                    Tell us about a project that you worked on and felt proud of.<span aria-hidden="true">*</span>
+                                </label>
                                 <textarea
+                                    id={projectHighlightId}
                                     name="project_highlight"
                                     placeholder="Describe the project goal, your role, and the impact..."
                                     required
                                     rows={4}
+                                    aria-invalid={state.errors?.project_highlight ? "true" : undefined}
+                                    aria-describedby={state.errors?.project_highlight ? projectHighlightErrorId : undefined}
                                 ></textarea>
                                 {state.errors?.project_highlight && (
-                                    <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                    <span id={projectHighlightErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                         {state.errors.project_highlight}
                                     </span>
                                 )}
@@ -196,10 +258,22 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                         {/* Portfolio */}
                         <div className="col-lg-12">
                             <div className="tp-contact-form-input mb-20">
-                                <label>LinkedIn Profile or Portfolio Link (LinkedIn, Instagram, Drive, etc.)</label>
-                                <input name="portfolio" type="text" placeholder="https://linkedin.com/in/yourname or instagram.com/username" />
+                                <label htmlFor={portfolioId}>LinkedIn Profile or Portfolio Link (LinkedIn, Instagram, Drive, etc.)</label>
+                                <input
+                                    id={portfolioId}
+                                    name="portfolio"
+                                    type="text"
+                                    autoComplete="url"
+                                    autoCorrect="off"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    enterKeyHint="next"
+                                    placeholder="https://linkedin.com/in/yourname or instagram.com/username"
+                                    aria-invalid={state.errors?.portfolio ? "true" : undefined}
+                                    aria-describedby={state.errors?.portfolio ? portfolioErrorId : undefined}
+                                />
                                 {state.errors?.portfolio && (
-                                    <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                    <span id={portfolioErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                         {state.errors.portfolio}
                                     </span>
                                 )}
@@ -209,10 +283,18 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                         {/* Salary */}
                         <div className="col-lg-12">
                             <div className="tp-contact-form-input mb-20">
-                                <label>Your current salary & salary expectations</label>
-                                <input name="salary" type="text" placeholder="e.g. Current: $X,000 / Expected: $Y,000" />
+                                <label htmlFor={salaryId}>Your current salary & salary expectations</label>
+                                <input
+                                    id={salaryId}
+                                    name="salary"
+                                    type="text"
+                                    enterKeyHint="next"
+                                    placeholder="e.g. Current: $X,000 / Expected: $Y,000"
+                                    aria-invalid={state.errors?.salary ? "true" : undefined}
+                                    aria-describedby={state.errors?.salary ? salaryErrorId : undefined}
+                                />
                                 {state.errors?.salary && (
-                                    <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                    <span id={salaryErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                         {state.errors.salary}
                                     </span>
                                 )}
@@ -221,24 +303,27 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
 
                         {/* CV Upload */}
                         <div className="col-lg-12">
-                            <div className="tp-contact-form-input mb-30">
-                                <label style={{ display: 'block', marginBottom: '10px', fontWeight: 600 }}>
-                                    Upload your CV (PDF, DOC, DOCX)*
+                            <div className="tp-contact-form-input nomina-cv-upload-field mb-30">
+                                <label htmlFor={cvId} style={{ display: 'block', marginBottom: '10px', fontWeight: 600 }}>
+                                    Upload your CV (PDF, DOC, DOCX)<span aria-hidden="true">*</span>
                                 </label>
 
                                 <input
-                                    id="cv-upload"
+                                    id={cvId}
                                     name="cv"
                                     type="file"
                                     accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                                     onChange={handleFileChange}
                                     required
-                                    style={{ display: 'none' }}
+                                    className="sr-only"
+                                    aria-invalid={state.errors?.cv ? "true" : undefined}
+                                    aria-describedby={state.errors?.cv ? cvErrorId : undefined}
                                 />
 
                                 <div className="d-flex flex-wrap align-items-center gap-3">
                                     <label
-                                        htmlFor="cv-upload"
+                                        htmlFor={cvId}
+                                        className="nomina-cv-upload-label"
                                         style={{
                                             display: 'inline-flex',
                                             alignItems: 'center',
@@ -254,18 +339,8 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                                             transition: 'all 0.2s ease',
                                             marginBottom: 0,
                                         }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.borderColor = '#FF3203';
-                                            e.currentTarget.style.backgroundColor = '#fff7ed';
-                                            e.currentTarget.style.color = '#FF3203';
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.borderColor = '#cbd5e1';
-                                            e.currentTarget.style.backgroundColor = '#f8fafc';
-                                            e.currentTarget.style.color = '#1e293b';
-                                        }}
                                     >
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                                             <polyline points="17 8 12 3 7 8" />
                                             <line x1="12" y1="3" x2="12" y2="15" />
@@ -288,14 +363,14 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                                                 fontWeight: 500,
                                             }}
                                         >
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                                 <polyline points="14 2 14 8 20 8" />
                                             </svg>
                                             <span style={{ maxWidth: '250px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 600 }}>
                                                 {selectedFile.name}
                                             </span>
-                                            <span style={{ color: '#86efac', fontSize: '11px' }}>•</span>
+                                            <span aria-hidden="true" style={{ color: '#86efac', fontSize: '11px' }}>•</span>
                                             <span style={{ fontSize: '12px', color: '#166534' }}>
                                                 {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                                             </span>
@@ -308,7 +383,7 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                                 </div>
 
                                 {state.errors?.cv && (
-                                    <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '6px', display: 'block' }}>
+                                    <span id={cvErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '6px', display: 'block' }}>
                                         {state.errors.cv}
                                     </span>
                                 )}
@@ -333,7 +408,7 @@ const ApplicationFormInner = ({ onReset }: { onReset: () => void }) => {
                                                 {isPending ? 'Submitting...' : 'Submit Now'}
                                             </span>
                                         </span>
-                                        <i>
+                                        <i aria-hidden="true">
                                             <ArrowFour />
                                             <ArrowFour />
                                         </i>

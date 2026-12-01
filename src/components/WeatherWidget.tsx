@@ -31,7 +31,7 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
     temperature: "--°C",
   });
 
-  // Live clock — updates every second
+  // Live clock — updates every second while tab is visible
   useEffect(() => {
     function updateClock() {
       const now = new Date();
@@ -45,13 +45,43 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
       setTime(formatter.format(now));
     }
 
-    updateClock();
-    const interval = setInterval(updateClock, 1000);
-    return () => clearInterval(interval);
+    let interval: ReturnType<typeof setInterval> | null = null;
+
+    const startClock = () => {
+      updateClock();
+      if (!interval) {
+        interval = setInterval(updateClock, 1000);
+      }
+    };
+
+    const stopClock = () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stopClock();
+      } else {
+        startClock();
+      }
+    };
+
+    if (!document.hidden) {
+      startClock();
+    }
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      stopClock();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
 
-  // Fetch weather from Open-Meteo — refreshes every 10 minutes
-  const fetchWeather = useCallback(async () => {
+  // Fetch weather from Open-Meteo — refreshes every 10 minutes while visible
+  const fetchWeather = useCallback(async (outerSignal?: AbortSignal) => {
     try {
       const url =
         `https://api.open-meteo.com/v1/forecast` +
@@ -59,7 +89,17 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
         `&current=temperature_2m` +
         `&timezone=${encodeURIComponent(LOCATION.timezone)}`;
 
-      const res = await fetch(url);
+      const timeoutSignal =
+        typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+          ? AbortSignal.timeout(8_000)
+          : undefined;
+
+      const signal =
+        outerSignal && timeoutSignal && "any" in AbortSignal
+          ? AbortSignal.any([outerSignal, timeoutSignal])
+          : (outerSignal ?? timeoutSignal);
+
+      const res = await fetch(url, signal ? { signal } : undefined);
       if (!res.ok) return;
 
       const data = await res.json();
@@ -74,10 +114,45 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchWeather();
-    const interval = setInterval(fetchWeather, 10 * 60 * 1000);
-    return () => clearInterval(interval);
+    let controller = new AbortController();
+    let interval: ReturnType<typeof setInterval> | null = null;
+
+    const startPolling = () => {
+      controller.abort();
+      controller = new AbortController();
+      void fetchWeather(controller.signal);
+      if (!interval) {
+        interval = setInterval(() => {
+          void fetchWeather(controller.signal);
+        }, 10 * 60 * 1000);
+      }
+    };
+
+    const stopPolling = () => {
+      controller.abort();
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stopPolling();
+      } else {
+        startPolling();
+      }
+    };
+
+    if (!document.hidden) {
+      startPolling();
+    }
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [fetchWeather]);
 
   return (
@@ -95,13 +170,17 @@ export function WeatherWidget({ className }: WeatherWidgetProps) {
 
       {/* Clock */}
       <span className="hidden md:inline-flex items-center gap-1 whitespace-nowrap">
-        <ClockIcon className="w-3.5 h-3.5" />
+        <span aria-hidden="true" className="inline-flex">
+          <ClockIcon className="w-3.5 h-3.5" />
+        </span>
         {time} {LOCATION.timezoneLabel}
       </span>
 
       {/* Temperature */}
       <span className="hidden md:inline-flex items-center gap-1 whitespace-nowrap">
-        <WeatherIcon className="w-4 h-4" />
+        <span aria-hidden="true" className="inline-flex">
+          <WeatherIcon className="w-4 h-4" />
+        </span>
         {weather.temperature}
       </span>
 

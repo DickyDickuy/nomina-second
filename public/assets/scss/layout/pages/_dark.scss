@@ -1820,11 +1820,24 @@
 	& .tp-product-details-review-input-title label {
 		color: var(--tp-common-white);
 	}
+	& .tp-product-details-review-remeber input[type="checkbox"] {
+		accent-color: #F4F0EA;
+		inline-size: 1.25em;
+		aspect-ratio: 1;
+		margin: 0;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid #F4F0EA;
+			outline-offset: 2px;
+		}
+	}
 	& .tp-product-details-review-remeber label {
 		color: rgba($color: #fff, $alpha: 0.6);
-	}
-	& .tp-product-details-review-remeber label::after {
-		border: 1px solid #686a6c;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		cursor: pointer;
 	}
 	& .tp-product-details-review-btn {
 		color: var(--tp-common-black);
@@ -1834,10 +1847,6 @@
 			color: #F4F0EA;
 			background-color: transparent;
 		}
-	}
-	& .tp-product-details-review-remeber input:checked ~ label::after {
-		border: 1px solid #F4F0EA;
-		background-color: #F4F0EA;
 	}
 	& .tp-product-details-review-avater-title {
 		color: var(--tp-common-white);
@@ -1853,9 +1862,6 @@
 	}
 	& .tp-product-related-title {
 		color: var(--tp-common-white);
-	}
-	& .tp-product-details-review-remeber label::before {
-		filter: invert(1);
 	}
     & .tp-header-8-lang a {
         color: var(--tp-common-white);

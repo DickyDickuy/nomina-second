@@ -29,19 +29,29 @@ export default function BackToTop() {
   }, []);
 
   const scrollToTop = () => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: reducedMotion ? "auto" : "smooth",
     });
   };
 
   return (
     <div
       className={`back-to-top-wrapper ${isVisible ? 'back-to-top-btn-show' : ''}`}
-      onClick={scrollToTop}
+      aria-hidden={!isVisible}
     >
-      <button id="back_to_top" type="button" className="back-to-top-btn">
-        <BacktoTopArrow />
+      <button
+        id="back_to_top"
+        type="button"
+        className="back-to-top-btn"
+        onClick={scrollToTop}
+        aria-label="Back to top"
+        tabIndex={isVisible ? 0 : -1}
+      >
+        <span aria-hidden="true">
+          <BacktoTopArrow />
+        </span>
       </button>
     </div>
   );

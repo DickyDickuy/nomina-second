@@ -25,21 +25,31 @@ body {
   }
 }
 
-.video-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.9);
-  z-index: 9999;
+dialog.video-modal-dialog[open] {
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.video-modal-container {
+dialog.video-modal-dialog:modal {
+  overscroll-behavior: contain;
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-width: 1200px;
   width: 90%;
+  overflow: visible;
+  margin: auto;
+}
+
+dialog.video-modal-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.video-modal-container {
+  width: 100%;
   max-width: 1200px;
   position: relative;
 }
@@ -61,21 +71,16 @@ body {
   background: none;
   border: none;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
 .video-modal-close:hover {
   transform: scale(1.2);
 }
 
-/* Click outside to close */
-.video-modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
+.video-modal-close:focus-visible {
+  outline: 2px solid #FB5102;
+  outline-offset: 4px;
 }
 
 /* Subtle vertical grid lines */
@@ -291,7 +296,6 @@ body {
   background: rgba(255, 255, 255, 0.09) !important;
   border-color: #FB5102 !important;
   box-shadow: 0 0 0 4px rgba(251, 81, 2, 0.22) !important;
-  outline: none !important;
 }
 
 .theme-orange-night .tp-contact-form-input label {
@@ -518,7 +522,32 @@ a.nav-bar-link:hover {
   background: #ffffff !important;
   border-color: #FB5102 !important;
   box-shadow: 0 0 0 3px rgba(251, 81, 2, 0.15) !important;
-  outline: none !important;
+}
+
+.tp-contact-form-input :is(input, textarea, select):focus-visible {
+  outline: 2px solid #FB5102 !important;
+  outline-offset: 2px !important;
+}
+
+.tp-contact-form-input textarea {
+  resize: vertical;
+}
+
+.tp-contact-form-input :is(input, textarea, select):user-invalid {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+.nomina-cv-upload-label:hover,
+.nomina-cv-upload-field:has(input[type="file"]:focus-visible) .nomina-cv-upload-label {
+  border-color: #FB5102 !important;
+  background-color: #fff7ed !important;
+  color: #FB5102 !important;
+}
+
+.nomina-cv-upload-field:has(input[type="file"]:focus-visible) .nomina-cv-upload-label {
+  outline: 2px solid #FB5102 !important;
+  outline-offset: 2px !important;
 }
 
 /* Fix Footer Social Icons Centering */

@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useState, ReactNode, useCallback } from "react";
+import { createContext, useContext, useState, ReactNode, useCallback, useEffect, useRef } from "react";
 
 interface VideoContextType {
   isVideoOpen: boolean;
@@ -18,6 +18,7 @@ const VideoContext = createContext<VideoContextType>({
 export const VideoProvider = ({ children }: { children: ReactNode }) => {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   const playVideo = useCallback((videoId: string, platform: "youtube" | "vimeo" = "youtube") => {
     const url = platform === "youtube"
@@ -32,42 +33,82 @@ export const VideoProvider = ({ children }: { children: ReactNode }) => {
     setVideoUrl("");
   }, []);
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      closeVideo();
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isVideoOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isVideoOpen && dialog.open) {
+      dialog.close();
     }
-  };
+  }, [isVideoOpen]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
+
+    const isOutside = (e: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const handlePointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const handlePointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("pointerdown", handlePointerDown);
+    dialog.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", handlePointerDown);
+      dialog.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, []);
 
   return (
     <VideoContext.Provider value={{ isVideoOpen, videoUrl, playVideo, closeVideo }}>
       {children}
-    
-      {isVideoOpen && (
-        <div className="video-modal-overlay">
-          {/* Click outside to close */}
-          <div 
-            className="video-modal-backdrop" 
-            onClick={handleBackdropClick}
-          ></div>
-          
-          <div className="video-modal-container">
-            <button 
-              onClick={closeVideo}
-              className="video-modal-close"
-              aria-label="Close video modal"
-            >
-              ×
-            </button>
+
+      <dialog
+        ref={dialogRef}
+        className="video-modal-dialog"
+        aria-label="Video player"
+        onClose={closeVideo}
+        {...({ closedby: "any" } as Record<string, string>)}
+      >
+        <div className="video-modal-container">
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            className="video-modal-close"
+            aria-label="Close video modal"
+            autoFocus
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+          {isVideoOpen && videoUrl && (
             <iframe
               src={videoUrl}
               className="video-modal-iframe"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               title="Video player"
-            ></iframe>
-          </div>
+            />
+          )}
         </div>
-      )}
+      </dialog>
     </VideoContext.Provider>
   );
 };

@@ -242,9 +242,15 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
       />
+      <a
+        href="#nomina-home"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[1000001] focus:rounded-md focus:bg-nomina-orange focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-black"
+      >
+        Skip to main content
+      </a>
       <HeroSection />
       <Navbar />
-      <main id="nomina-home">
+      <main id="nomina-home" tabIndex={-1}>
         <AboutSection />
         <ServicesSection />
         <ClientsSection />

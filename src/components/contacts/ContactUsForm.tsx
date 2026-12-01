@@ -1,12 +1,22 @@
 "use client";
 
-import React, { useActionState, useState } from 'react';
+import React, { useActionState, useId, useState } from 'react';
 import { submitContact } from '@/actions/submit-contact';
 import { CheckIcon } from '@/svg';
 import NominaInteractiveMap from '@/components/contacts/NominaInteractiveMap';
 
 const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
     const [state, formAction, isPending] = useActionState(submitContact, {});
+    const formId = useId();
+    const headingId = `${formId}-heading`;
+    const nameId = `${formId}-name`;
+    const emailId = `${formId}-email`;
+    const websiteId = `${formId}-website`;
+    const messageId = `${formId}-message`;
+    const nameErrorId = `${formId}-name-error`;
+    const emailErrorId = `${formId}-email-error`;
+    const websiteErrorId = `${formId}-website-error`;
+    const messageErrorId = `${formId}-message-error`;
 
     return (
         <div id="down" className="tp-contact-us-form-ptb pt-60 pb-120">
@@ -20,10 +30,12 @@ const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
                         </div>
                         <div className="col-lg-6">
                             <div className="tp-contact-us-wrap">
-                                <h2 className="tp-contact-us-title mb-55 tp_fade_anim">Send a Message</h2>
+                                <h2 id={headingId} className="tp-contact-us-title mb-55 tp_fade_anim">Send a Message</h2>
 
                                 {state.success ? (
                                     <div
+                                        role="status"
+                                        aria-live="polite"
                                         style={{
                                             padding: '40px 30px',
                                             background: '#f0fdf4',
@@ -34,6 +46,7 @@ const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
                                         className="mb-30"
                                     >
                                         <div
+                                            aria-hidden="true"
                                             style={{
                                                 width: '60px',
                                                 height: '60px',
@@ -67,9 +80,10 @@ const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
                                         </button>
                                     </div>
                                 ) : (
-                                    <form id="contact-form" action={formAction}>
+                                    <form id="contact-form" action={formAction} aria-labelledby={headingId}>
                                         {state.message && !state.success && (
                                             <div
+                                                role="alert"
                                                 style={{
                                                     padding: '16px 20px',
                                                     background: '#fef2f2',
@@ -86,10 +100,22 @@ const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
                                         <div className="row">
                                             <div className="col-lg-6">
                                                 <div className="tp-contact-form-input mb-20">
-                                                    <label>Full Name*</label>
-                                                    <input name="name" type="text" placeholder="e.g. John Doe" required />
+                                                    <label htmlFor={nameId}>
+                                                        Full Name<span aria-hidden="true">*</span>
+                                                    </label>
+                                                    <input
+                                                        id={nameId}
+                                                        name="name"
+                                                        type="text"
+                                                        autoComplete="name"
+                                                        enterKeyHint="next"
+                                                        placeholder="e.g. John Doe"
+                                                        required
+                                                        aria-invalid={state.errors?.name ? "true" : undefined}
+                                                        aria-describedby={state.errors?.name ? nameErrorId : undefined}
+                                                    />
                                                     {state.errors?.name && (
-                                                        <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                                        <span id={nameErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                                             {state.errors.name}
                                                         </span>
                                                     )}
@@ -97,10 +123,25 @@ const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
                                             </div>
                                             <div className="col-lg-6">
                                                 <div className="tp-contact-form-input mb-20">
-                                                    <label>Email Address*</label>
-                                                    <input name="email" type="email" placeholder="name@company.com" required />
+                                                    <label htmlFor={emailId}>
+                                                        Email Address<span aria-hidden="true">*</span>
+                                                    </label>
+                                                    <input
+                                                        id={emailId}
+                                                        name="email"
+                                                        type="email"
+                                                        autoComplete="email"
+                                                        autoCorrect="off"
+                                                        autoCapitalize="none"
+                                                        spellCheck={false}
+                                                        enterKeyHint="next"
+                                                        placeholder="name@company.com"
+                                                        required
+                                                        aria-invalid={state.errors?.email ? "true" : undefined}
+                                                        aria-describedby={state.errors?.email ? emailErrorId : undefined}
+                                                    />
                                                     {state.errors?.email && (
-                                                        <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                                        <span id={emailErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                                             {state.errors.email}
                                                         </span>
                                                     )}
@@ -108,10 +149,22 @@ const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
                                             </div>
                                             <div className="col-lg-12">
                                                 <div className="tp-contact-form-input mb-20">
-                                                    <label>Website Link</label>
-                                                    <input name="website" type="url" placeholder="https://yourcompany.com" />
+                                                    <label htmlFor={websiteId}>Website Link</label>
+                                                    <input
+                                                        id={websiteId}
+                                                        name="website"
+                                                        type="url"
+                                                        autoComplete="url"
+                                                        autoCorrect="off"
+                                                        autoCapitalize="none"
+                                                        spellCheck={false}
+                                                        enterKeyHint="next"
+                                                        placeholder="https://yourcompany.com"
+                                                        aria-invalid={state.errors?.website ? "true" : undefined}
+                                                        aria-describedby={state.errors?.website ? websiteErrorId : undefined}
+                                                    />
                                                     {state.errors?.website && (
-                                                        <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                                        <span id={websiteErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                                             {state.errors.website}
                                                         </span>
                                                     )}
@@ -119,10 +172,19 @@ const ContactUsFormInner = ({ onReset }: { onReset: () => void }) => {
                                             </div>
                                             <div className="col-lg-12">
                                                 <div className="tp-contact-form-input mb-20">
-                                                    <label>How Can We Help You?*</label>
-                                                    <textarea name="message" placeholder="Briefly describe your project or inquiry..." required></textarea>
+                                                    <label htmlFor={messageId}>
+                                                        How Can We Help You?<span aria-hidden="true">*</span>
+                                                    </label>
+                                                    <textarea
+                                                        id={messageId}
+                                                        name="message"
+                                                        placeholder="Briefly describe your project or inquiry..."
+                                                        required
+                                                        aria-invalid={state.errors?.message ? "true" : undefined}
+                                                        aria-describedby={state.errors?.message ? messageErrorId : undefined}
+                                                    ></textarea>
                                                     {state.errors?.message && (
-                                                        <span style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
+                                                        <span id={messageErrorId} style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', display: 'block' }}>
                                                             {state.errors.message}
                                                         </span>
                                                     )}
