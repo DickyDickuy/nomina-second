@@ -1,4 +1,21 @@
+/**
+ * WARNING: INITIAL EMPTY-DATABASE BOOTSTRAPPING ONLY.
+ *
+ * - NEVER run this script against production (db.nominanetwork.tech).
+ * - NEVER modify this script to update/overwrite existing collections.
+ *   Live PocketBase manages additional workflow/HR fields on `job_applications`
+ *   (screening_status, ai_summary, ai_reason, screened_at, hr_status, hr_notes),
+ *   `cv.protected: false` (required by n8n WF7), and `staff`/`service_accounts` RBAC rules
+ *   out-of-band. See `docs/POCKETBASE_RECAP.md`.
+ */
 import PocketBase from 'pocketbase';
+
+if (process.env.ALLOW_POCKETBASE_SETUP !== 'true') {
+  console.error(
+    'Refusing to run setup-pocketbase.mjs: set ALLOW_POCKETBASE_SETUP=true explicitly for initial non-production bootstrapping.'
+  );
+  process.exit(1);
+}
 
 const pbUrl = process.env.POCKETBASE_URL;
 const adminEmail = process.env.POCKETBASE_ADMIN_EMAIL;
@@ -6,6 +23,13 @@ const adminPassword = process.env.POCKETBASE_ADMIN_PASSWORD;
 
 if (!pbUrl || !adminEmail || !adminPassword) {
   console.error('Error: Missing required environment variables (POCKETBASE_URL, POCKETBASE_ADMIN_EMAIL, POCKETBASE_ADMIN_PASSWORD).');
+  process.exit(1);
+}
+
+if (pbUrl.toLowerCase().includes('db.nominanetwork.tech')) {
+  console.error(
+    'Refusing to run against production PocketBase (db.nominanetwork.tech). Live collections, workflow fields, and staff/service_accounts RBAC rules are managed out-of-band.'
+  );
   process.exit(1);
 }
 
@@ -68,6 +92,7 @@ async function setup() {
             name: 'cv',
             type: 'file',
             required: true,
+            protected: false, // Keep false: n8n WF7 downloads CVs directly without a file token
             maxSelect: 1,
             maxSize: 10485760, // 10MB
             mimeTypes: [

@@ -117,6 +117,8 @@ export async function submitApplication(
     pbFormData.append('project_highlight', projectHighlight as string);
     pbFormData.append('portfolio', portfolio);
     pbFormData.append('salary', salary);
+    pbFormData.append('screening_status', 'Pending');
+    pbFormData.append('hr_status', 'Inbox');
     if (cv && cv.size > 0) {
       pbFormData.append('cv', cv);
     }

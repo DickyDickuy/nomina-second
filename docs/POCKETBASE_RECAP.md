@@ -22,11 +22,50 @@ Saat membuat collection baru di project Anda, **hindari penggunaan nama berikut*
 
 | Nama Collection | Status | Fungsi & Pemilik |
 | :--- | :---: | :--- |
-| `job_applications` | **Active** | Khusus penampung CV & lamaran karir Nomina (`/job-application`) |
-| `contact_submissions` | **Active** | Khusus penampung pesan kontak umum Nomina (`/contact`) |
-| `_superusers` | **System** | Tabel internal superuser/admin PocketBase v0.23+ |
+| `job_applications` | **Active** | Penampung CV & lamaran karir Nomina (`/job-application`), AI screener n8n WF7, dan dashboard HR `nomina-ops-admin` |
+| `contact_submissions` | **Active** | Penampung pesan kontak umum Nomina (`/contact`) — skema & API rules tidak berubah |
+| `leads` | **Active** | Koleksi B2B leads dari project Nomina lainnya |
+| `cold_leads` | **Active** | Koleksi cold outreach leads |
+| `staff` | **Active Auth** | Akun pengguna dashboard internal (`name`, `role`: `admin` \| `hr` \| `growth`) |
+| `service_accounts` | **Active Auth** | Akun worker/otomasi backend (mis. n8n WF7) |
 | `users` | **System** | Auth collection bawaan PocketBase |
+| `_superusers` | **System** | Tabel internal superuser/admin PocketBase v0.23+ |
 | `_mfas`, `_otps`, `_externalAuths`, `_authOrigins` | **System** | Tabel keamanan internal PocketBase v0.23+ |
+
+### Detail Skema & RBAC Koleksi Karir / Auth
+
+#### 1. `job_applications`
+- **8 Field Form Pelamar** (dikirim oleh Next.js Server Action `src/actions/submit-application.ts`):
+  - `name` (`text`, required)
+  - `email` (`email`, required)
+  - `job_id` (`text`, required)
+  - `why_apply` (`text`, required)
+  - `project_highlight` (`text`, required)
+  - `portfolio` (`text`, optional)
+  - `salary` (`text`, optional)
+  - `cv` (`file`, required, `maxSelect: 1`, `maxSize: 10485760`, MIME: PDF/DOC/DOCX, `protected: false`)
+  - > **Catatan Penting:** `cv.protected` **HARUS tetap `false`** agar n8n WF7 dapat mengunduh berkas CV secara langsung tanpa file token. Field `created`/`updated` juga sengaja tidak ditambahkan karena dashboard `nomina-ops-admin` mengurutkan data menggunakan `-screened_at,-id`.
+- **6 Field Opsional Workflow AI Screener & HR (`required: false`):**
+  - `screening_status` (`select`, `maxSelect: 1`, values: `Pending`, `P1`, `On_Hold`, `Reject`, `Duplicate`, `Parse_Error`) — diisi eksplisit `"Pending"` saat submit di `src/actions/submit-application.ts` (kompatibel dengan filter n8n WF7 `(screening_status="" || screening_status="Pending")`).
+  - `ai_summary` (`text`)
+  - `ai_reason` (`text`)
+  - `screened_at` (`date`)
+  - `hr_status` (`select`, `maxSelect: 1`, values: `Inbox`, `Shortlisted`, `Interview`, `Offered`, `Hired`, `Archived`) — diisi eksplisit `"Inbox"` saat submit di `src/actions/submit-application.ts` untuk `nomina-ops-admin`.
+  - `hr_notes` (`text`)
+- **RBAC API Rules `job_applications`:**
+  - `listRule`, `viewRule`, `updateRule`: `@request.auth.collectionName = "service_accounts" || (@request.auth.collectionName = "staff" && (@request.auth.role = "admin" || @request.auth.role = "hr"))`
+  - `createRule`: `null` (khusus superuser melalui Next.js Server Action `submitApplication`)
+  - `deleteRule`: `@request.auth.collectionName = "staff" && @request.auth.role = "admin"`
+
+#### 2. `staff` & `service_accounts` (Auth Collections)
+- **`staff`** (`type: 'auth'`): memiliki field wajib `name` (`text`, `presentable: true`) dan `role` (`select`, `maxSelect: 1`, values: `admin`, `hr`, `growth`).
+  - `listRule` / `viewRule`: `id = @request.auth.id || (@request.auth.collectionName = "staff" && @request.auth.role = "admin")`
+  - `updateRule`: `@request.auth.collectionName = "staff" && @request.auth.role = "admin"`
+  - `createRule` / `deleteRule`: `null`
+- **`service_accounts`** (`type: 'auth'`): seluruh API rules (`listRule`, `viewRule`, `createRule`, `updateRule`, `deleteRule`) bernilai `null` (dikelola langsung oleh superuser).
+
+#### 3. `contact_submissions` (Unchanged)
+- Tetap menggunakan 4 field (`name`, `email`, `website`, `message`) dengan seluruh API rules `null` (create via Server Action `src/actions/submit-contact.ts` dengan token superuser).
 
 ---
 
